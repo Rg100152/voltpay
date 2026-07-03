@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚡ VoltPay — Smart Electricity Bill Management & Payment Portal</title>
+    <style>
+        :root {
+            --bg: #050816;
+            --card: #121826;
+            --primary: #3B82F6;
+            --secondary: #FACC15;
+            --accent: #00E5FF;
+            --danger: #EF4444;
+            --success: #22C55E;
+            --text: #FFFFFF;
+            --text-secondary: #94a3b8;
+            --border: rgba(255, 255, 255, 0.06);
+            --glass-bg: rgba(18, 24, 38, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --radius: 18px;
+            --radius-sm: 12px;
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            --transition: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            --gradient-1: linear-gradient(135deg, #3B82F6, #00E5FF);
+            --gradient-2: linear-gradient(135deg, #FACC15, #F59E0B);
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html {
+            scroll-behavior: smooth;
+            scrollbar-width: thin;
+            scrollbar-color: #3B82F6 #050816;
+        }
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050816;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3B82F6;
+            border-radius: 10px;
+        }
+        body {
+            font-family: 'Segoe UI', 'Poppins', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+        /* ---------- PARTICLE CANVAS ---------- */
+        #particleCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.45;
+        }
+        /* ---------- NAVBAR ---------- */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 28px;
+            background: rgba(5, 8, 22, 0.88);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            letter-spacing: 1px;
+        }
+        .logo .bolt {
+            color: var(--accent);
+            animation: boltPulse 1.5s ease-in-out infinite;
+        }
+        @keyframes boltPulse {
+            0%,
+            100% {
+                text-shadow: 0 0 8px var(--accent);
+            }
+            50% {
+                text-shadow: 0 0 22px var(--accent), 0 0 40px var(--primary);
+            }
+        }
+        .nav-links {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.84rem;
+            cursor: pointer;
+            transition: color 0.2s;
+            white-space: nowrap;
+        }
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+        .nav-links .hidden {
+            display: none !important;
+        }
+        /* ---------- MAIN CONTAINER ---------- */
+        .main-container {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px 20px 40px;
+        }
+        /* ---------- GLASS CARD ---------- */
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 24px;
+            transition: var(--transition);
+        }
+        .glass:hover {
+            border-color: rgba(59, 130, 246, 0.3);
+            transform: translateY(-3px);
+        }
+        /* ---------- BUTTONS ---------- */
+        .btn {
+            padding: 12px 26px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            letter-spacing: 0.3px;
+        }
+        .btn-primary {
+            background: var(--gradient-1);
+            color: #fff;
+            box-shadow: 0 4px 20px rgba(59, 130, 246, 0.3);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(59, 130, 246, 0.5);
+        }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+        .btn-outline:hover {
+            background: var(--primary);
+            color: #fff;
+        }
+        .btn-danger {
+            background: var(--danger);
+            color: #fff;
+        }
+        .btn-sm {
+            padding: 7px 16px;
+            font-size: 0.78rem;
+            border-radius: 24px;
+        }
+        .btn-full {
+            width: 100%;
+            justify-content: center;
+        }
+        /* ---------- FORMS ---------- */
+        .form-group {
+            margin-bottom: 14px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: var(--radius-sm);
+            color: #fff;
+            font-size: 0.92rem;
+            transition: border-color 0.2s;
+            outline: none;
+            font-family: inherit;
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        /* ---------- GRID ---------- */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+        }
+        /* ---------- PAGE SYSTEM ---------- */
+        .page {
+            display: none;
+            animation: fadeSlide 0.5s ease;
+        }
+        .page.active {
+            display: block;
+        }
+        @keyframes fadeSlide {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        /* ---------- STAT CARDS ---------- */
+        .stat-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            transition: var(--transition);
+        }
+        .stat-card:hover {
+            border-color: rgba(59, 130, 246, 0.35);
+            transform: translateY(-4px);
+        }
+        .stat-value {
+            font-size: 2.3rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            margin-top: 4px;
+        }
+        /* ---------- METER DISPLAY ---------- */
+        .meter-display {
+            font-size: 4.5rem;
+            font-weight: 900;
+            color: var(--accent);
+            text-shadow: 0 0 35px rgba(0, 229, 255, 0.55);
+            letter-spacing: 3px;
+            font-variant-numeric: tabular-nums;
+        }
+        /* ---------- SECTION TITLES ---------- */
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #fff;
+        }
+        .section-title span {
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        /* ---------- TOAST ---------- */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 14px 22px;
+            border-radius: 12px;
+            color: #fff;
+            font-weight: 600;
+            font-size: 0.9rem;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.5);
+            z-index: 9999;
+            animation: slideInRight 0.4s ease;
+            max-width: 400px;
+        }
+        @keyframes slideInRight {
+            from {
+                transform: translateX(120%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        /* ---------- RESPONSIVE ---------- */
+        @media (max-width: 768px) {
+            .grid-2,
+            .grid-3,
+            .grid-4 {
+                grid-template-columns: 1fr;
+            }
+            .navbar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .nav-links {
+                gap: 10px;
+            }
+            .meter-display {
+                font-size: 3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Electric Particle Network Canvas -->
+    <canvas id="particleCanvas"></canvas>
+
+    <!-- ==================== NAVBAR ==================== -->
+    <nav class="navbar">
+        <div class="logo" onclick="navigateTo('home')"><span class="bolt">⚡</span> VoltPay</div>
+        <div class="nav-links" id="navLinks">
+            <a onclick="navigateTo('home')">Home</a>
+            <a onclick="navigateTo('login')" id="navLogin">Login</a>
+            <a onclick="navigateTo('register')" id="navRegister">Register</a>
+            <a onclick="navigateTo('dashboard')" id="navDashboard" class="hidden">Dashboard</a>
+            <a onclick="navigateTo('meter')" id="navMeter" class="hidden">Meter</a>
+            <a onclick="navigateTo('calculator')" id="navCalc" class="hidden">Calculator</a>
+            <a onclick="navigateTo('bill')" id="navBill" class="hidden">Bill</a>
+            <a onclick="navigateTo('analytics')" id="navAnalytics" class="hidden">Analytics</a>
+            <a onclick="navigateTo('complaints')" id="navComplaints" class="hidden">Complaints</a>
+            <a onclick="navigateTo('profile')" id="navProfile" class="hidden">Profile</a>
+            <a onclick="navigateTo('about')" id="navAbout" class="hidden">About</a>
+            <button class="btn btn-sm btn-danger hidden" id="logoutBtn" onclick="logout()">🚪 Logout</button>
+        </div>
+    </nav>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <div class="main-container">
+
+        <!-- ========== HOME PAGE ========== -->
+        <div class="page active" id="home">
+            <div style="text-align:center;padding:50px 0 20px;">
+                <h1 style="font-size:3.2rem;font-weight:900;background:linear-gradient(to right,#3B82F6,#FACC15);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.2;">
+                    Powering Every Home<br>Digitally
+                </h1>
+                <p style="color:var(--text-secondary);max-width:600px;margin:16px auto;font-size:1.05rem;">
+                    Smart electricity bill management — monitor usage, pay bills, and track consumption all in one place.
+                </p>
+                <div style="margin-top:20px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+                    <button class="btn btn-primary" onclick="navigateTo('register')">⚡ Get Started</button>
+                    <button class="btn btn-outline" onclick="navigateTo('calculator')">🧮 Bill Calculator</button>
+                </div>
+            </div>
+            <!-- Stats -->
+            <div class="grid-3" style="margin-top:40px;">
+                <div class="stat-card">
+                    <div class="stat-value" style="color:var(--primary);">2.5M+</div>
+                    <div class="stat-label">Active Consumers</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" style="color:var(--secondary);">99.8%</div>
+                    <div class="stat-label">Service Uptime</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" style="color:var(--success);">24/7</div>
+                    <div class="stat-label">Customer Support</div>
+                </div>
+            </div>
+            <!-- Quick Calculator Preview -->
+            <div class="glass" style="max-width:480px;margin:30px auto;text-align:center;">
+                <h3 style="margin-bottom:12px;">⚡ Quick Bill Estimator</h3>
+                <div class="form-group">
+                    <label>Enter Units Consumed</label>
+                    <input type="number" id="quickUnits" value="150" oninput="quickCalc()" style="text-align:center;font-size:1.2rem;">
+                </div>
+                <p style="font-size:1.1rem;">Estimated Bill: <strong style="color:var(--secondary);" id="quickEstimate">₹0.00</strong></p>
+            </div>
+            <!-- FAQ -->
+            <div style="margin-top:30px;">
+                <h2 class="section-title">❓ <span>FAQ</span></h2>
+                <div class="glass" style="margin-top:10px;"><strong>How do I pay my bill?</strong><p style="color:var(--text-secondary);">Login, navigate to Bill section, and click "Pay Now" to use UPI, card, or net banking.</p></div>
+                <div class="glass" style="margin-top:8px;"><strong>How is my bill calculated?</strong><p style="color:var(--text-secondary);">Bill = Units Consumed × Rate per Unit + Fixed Charges + Tax. Use our calculator for an estimate.</p></div>
+            </div>
+            <!-- Footer -->
+            <div style="text-align:center;padding:30px 0 10px;color:var(--text-secondary);font-size:0.82rem;border-top:1px solid var(--border);margin-top:30px;">
+                <p>⚡ VoltPay © 2026 — Powering Every Home Digitally</p>
+            </div>
+        </div>
+
+        <!-- ========== LOGIN PAGE ========== -->
+        <div class="page" id="login">
+            <div class="glass" style="max-width:420px;margin:40px auto;">
+                <h2 style="text-align:center;margin-bottom:20px;">🔐 Consumer Login</h2>
+                <form id="loginForm">
+                    <div class="form-group"><label>Consumer Number or Email</label><input type="text" id="loginEmail" required placeholder="VP123456 or demo@voltpay.com"></div>
+                    <div class="form-group"><label>Password</label><input type="password" id="loginPassword" required placeholder="••••••••"></div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:0.82rem;">
+                        <label><input type="checkbox" style="accent-color:var(--primary);"> Remember Me</label>
+                        <a style="color:var(--accent);cursor:pointer;">Forgot Password?</a>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full">Login</button>
+                </form>
+                <p style="text-align:center;margin-top:12px;color:var(--text-secondary);">Don't have an account? <a style="color:var(--primary);cursor:pointer;" onclick="navigateTo('register')">Register here</a></p>
+            </div>
+        </div>
+
+        <!-- ========== REGISTER PAGE ========== -->
+        <div class="page" id="register">
+            <div class="glass" style="max-width:560px;margin:40px auto;">
+                <h2 style="text-align:center;margin-bottom:20px;">📝 New Consumer Registration</h2>
+                <form id="registerForm">
+                    <div class="grid-2">
+                        <div class="form-group"><label>Full Name *</label><input type="text" id="regName" required placeholder="John Doe"></div>
+                        <div class="form-group"><label>Consumer Number *</label><input type="text" id="regConsumerNo" required placeholder="VP123456"></div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group"><label>Mobile Number *</label><input type="tel" id="regMobile" required placeholder="+91 9876543210"></div>
+                        <div class="form-group"><label>Email *</label><input type="email" id="regEmail" required placeholder="you@email.com"></div>
+                    </div>
+                    <div class="form-group"><label>Address</label><input type="text" id="regAddress" placeholder="Full address"></div>
+                    <div class="form-group"><label>Connection Type</label><select id="regConnType"><option>Residential</option><option>Commercial</option><option>Industrial</option></select></div>
+                    <div class="grid-2">
+                        <div class="form-group"><label>Password *</label><input type="password" id="regPassword" required placeholder="Min 6 characters"></div>
+                        <div class="form-group"><label>Confirm Password *</label><input type="password" id="regConfirm" required placeholder="Re-enter password"></div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+                </form>
+                <p style="text-align:center;margin-top:12px;color:var(--text-secondary);">Already registered? <a style="color:var(--primary);cursor:pointer;" onclick="navigateTo('login')">Login</a></p>
+            </div>
+        </div>
+
+        <!-- ========== DASHBOARD PAGE ========== -->
+        <div class="page" id="dashboard">
+            <h2 class="section-title">📊 <span>Consumer</span> Dashboard</h2>
+            <div class="grid-3" id="dashWidgets" style="margin-bottom:20px;"></div>
+            <div class="glass" id="dashNotifications">
+                <h4>🔔 Recent Notifications</h4>
+                <p style="color:var(--text-secondary);">📅 Bill for July 2026 is ready. Due date: Aug 10, 2026.</p>
+                <p style="color:var(--text-secondary);">✅ Last payment of ₹845 received on June 15, 2026.</p>
+            </div>
+        </div>
+
+        <!-- ========== METER PAGE ========== -->
+        <div class="page" id="meter">
+            <h2 class="section-title">💡 <span>Live Meter</span> Reading</h2>
+            <div class="glass" style="text-align:center;max-width:500px;margin:0 auto;">
+                <p style="color:var(--text-secondary);">Current Reading (kWh)</p>
+                <div class="meter-display" id="meterValue">0</div>
+                <p style="margin-top:8px;">Previous Reading: <strong id="meterPrev">0</strong> kWh</p>
+                <p>Units Consumed: <strong style="color:var(--accent);" id="meterUnits">0</strong> kWh</p>
+                <p style="color:var(--text-secondary);font-size:0.82rem;">Last Read: <span id="meterDate">—</span></p>
+                <button class="btn btn-primary btn-sm" style="margin-top:10px;" onclick="refreshMeter()">🔄 Refresh Reading</button>
+            </div>
+        </div>
+
+        <!-- ========== CALCULATOR PAGE ========== -->
+        <div class="page" id="calculator">
+            <h2 class="section-title">🧮 <span>Smart Bill</span> Calculator</h2>
+            <div class="glass" style="max-width:560px;margin:0 auto;">
+                <div class="grid-2">
+                    <div class="form-group"><label>Previous Reading (kWh)</label><input type="number" id="calcPrev" value="1200" oninput="autoCalc()"></div>
+                    <div class="form-group"><label>Current Reading (kWh)</label><input type="number" id="calcCurr" value="1350" oninput="autoCalc()"></div>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group"><label>Rate per Unit (₹)</label><input type="number" id="calcRate" value="6.5" step="0.01" oninput="autoCalc()"></div>
+                    <div class="form-group"><label>Fixed Charge (₹)</label><input type="number" id="calcFixed" value="50" oninput="autoCalc()"></div>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group"><label>Fuel Charge (₹)</label><input type="number" id="calcFuel" value="30" oninput="autoCalc()"></div>
+                    <div class="form-group"><label>Tax Rate (%)</label><input type="number" id="calcTax" value="5" oninput="autoCalc()"></div>
+                </div>
+                <div style="background:rgba(255,255,255,0.03);border-radius:12px;padding:16px;margin-top:14px;">
+                    <p><strong>Units Consumed:</strong> <span id="calcUnits" style="color:var(--accent);">0</span> kWh</p>
+                    <p><strong>Energy Charge:</strong> ₹<span id="calcEnergy">0.00</span></p>
+                    <p><strong>Tax Amount:</strong> ₹<span id="calcTaxAmt">0.00</span></p>
+                    <p style="font-size:1.2rem;margin-top:8px;"><strong>Total Amount:</strong> <span style="color:var(--secondary);">₹<span id="calcTotal">0.00</span></span></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== BILL PAGE ========== -->
+        <div class="page" id="bill">
+            <h2 class="section-title">📄 <span>Current</span> Bill</h2>
+            <div class="glass" id="billDetails" style="max-width:600px;margin:0 auto;"></div>
+            <div style="text-align:center;margin-top:16px;">
+                <button class="btn btn-primary" id="payNowBtn" style="display:none;" onclick="goToPayment()">💳 Pay Now</button>
+                <button class="btn btn-outline btn-sm" style="margin-left:8px;" onclick="window.print()">🖨️ Print Bill</button>
+            </div>
+        </div>
+
+        <!-- ========== PAYMENT PAGE ========== -->
+        <div class="page" id="payment">
+            <h2 class="section-title">💳 <span>Payment</span> Portal</h2>
+            <div class="glass" style="max-width:440px;margin:0 auto;">
+                <p style="text-align:center;font-size:1.1rem;">Amount to Pay: <strong style="color:var(--secondary);">₹<span id="payAmount">0</span></strong></p>
+                <div class="form-group"><label>Payment Method</label><select id="payMethod"><option>UPI (Google Pay / PhonePe)</option><option>Debit Card</option><option>Credit Card</option><option>Net Banking</option></select></div>
+                <button class="btn btn-primary btn-full" onclick="processPayment()">💰 Pay Now</button>
+                <p style="text-align:center;font-size:0.75rem;color:var(--text-secondary);margin-top:8px;">🔒 Secure SSL Encrypted | Demo Payment</p>
+            </div>
+        </div>
+
+        <!-- ========== RECEIPT PAGE ========== -->
+        <div class="page" id="receipt">
+            <h2 class="section-title">🧾 <span>Payment</span> Receipt</h2>
+            <div class="glass" id="receiptContent" style="max-width:500px;margin:0 auto;text-align:center;"></div>
+            <div style="text-align:center;margin-top:16px;">
+                <button class="btn btn-primary btn-sm" onclick="window.print()">🖨️ Print Receipt</button>
+                <button class="btn btn-outline btn-sm" style="margin-left:8px;" onclick="navigateTo('dashboard')">📊 Back to Dashboard</button>
+            </div>
+        </div>
+
+        <!-- ========== ANALYTICS PAGE ========== -->
+        <div class="page" id="analytics">
+            <h2 class="section-title">📈 <span>Usage</span> Analytics</h2>
+            <div class="glass" style="text-align:center;">
+                <p style="color:var(--text-secondary);margin-bottom:12px;">Monthly Consumption (kWh) — Last 6 Months</p>
+                <canvas id="usageChart" width="600" height="280" style="max-width:100%;height:auto;"></canvas>
+                <div style="display:flex;gap:20px;justify-content:center;margin-top:12px;font-size:0.82rem;">
+                    <span>🔵 Actual Usage</span>
+                    <span style="color:var(--secondary);">🟡 Estimated Next: <strong id="estNext">—</strong> kWh</span>
+                </div>
+            </div>
+            <div class="glass" style="margin-top:16px;">
+                <h4>💡 Energy Saving Tips</h4>
+                <p style="color:var(--text-secondary);">• Switch to LED bulbs — save up to 80% lighting energy.</p>
+                <p style="color:var(--text-secondary);">• Unplug devices when not in use to avoid phantom load.</p>
+                <p style="color:var(--text-secondary);">• Use appliances during off-peak hours for lower rates.</p>
+            </div>
+        </div>
+
+        <!-- ========== COMPLAINTS PAGE ========== -->
+        <div class="page" id="complaints">
+            <h2 class="section-title">🔧 <span>Complaint</span> Center</h2>
+            <div class="glass" style="max-width:560px;margin:0 auto 20px;">
+                <div class="form-group"><label>Complaint Type</label><select id="complaintType"><option>Power Failure</option><option>Meter Fault</option><option>High Bill</option><option>Voltage Issue</option><option>New Connection</option><option>Disconnection</option></select></div>
+                <div class="form-group"><label>Description</label><textarea id="complaintDesc" placeholder="Describe the issue..."></textarea></div>
+                <button class="btn btn-primary btn-full" onclick="submitComplaint()">📤 Submit Complaint</button>
+            </div>
+            <div id="complaintList"></div>
+        </div>
+
+        <!-- ========== PROFILE PAGE ========== -->
+        <div class="page" id="profile">
+            <h2 class="section-title">👤 <span>Consumer</span> Profile</h2>
+            <div class="glass" id="profileInfo" style="max-width:600px;margin:0 auto;"></div>
+        </div>
+
+        <!-- ========== ABOUT PAGE ========== -->
+        <div class="page" id="about">
+            <h2 class="section-title">ℹ️ <span>About</span> VoltPay</h2>
+            <div class="glass" style="max-width:700px;margin:0 auto;text-align:center;">
+                <p style="font-size:1.1rem;">VoltPay is a modern electricity bill management platform designed to make utility payments simple, transparent, and accessible.</p>
+                <p style="color:var(--text-secondary);margin-top:10px;">Our mission: <strong>"Powering Every Home Digitally"</strong></p>
+                <p style="color:var(--text-secondary);margin-top:10px;">Built with HTML5, CSS3, and Vanilla JavaScript — no frameworks, just clean code.</p>
+                <p style="color:var(--accent);margin-top:12px;">👨‍💻 Developer: Raj Gautam | BCA Student | Cyber Security Enthusiast</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ==================== SCRIPTS ==================== -->
+    <script>
+        // ---------- DATA STORE (localStorage) ----------
+        const STORAGE_KEY = 'voltpay_users';
+        let users = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        let currentUser = null;
+
+        // Seed demo user if empty
+        if (users.length === 0) {
+            users.push({
+                id: 1,
+                name: 'Demo User',
+                consumerNo: 'VP123456',
+                email: 'demo@voltpay.com',
+                password: 'demo123',
+                mobile: '9876543210',
+                address: '123 Electric Avenue, Mumbai',
+                connectionType: 'Residential',
+                meter: { prev: 1200, curr: 1350, lastReadDate: '2026-07-01' },
+                bills: [
+                    { id: 'BILL001', month: 'June 2026', units: 150, amount: 975, status: 'Paid', dueDate: '2026-07-10',
+                        prevReading: 1050, currReading: 1200 },
+                    { id: 'BILL002', month: 'July 2026', units: 130, amount: 845, status: 'Pending',
+                        dueDate: '2026-08-10', prevReading: 1200, currReading: 1350 }
+                ],
+                complaints: [],
+                payments: []
+            });
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(users));
+        }
+
+        function saveData() { localStorage.setItem(STORAGE_KEY, JSON.stringify(users)); }
+
+        // ---------- NAVIGATION ----------
+        function navigateTo(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            const target = document.getElementById(page);
+            if (target) target.classList.add('active');
+            updateNavVisibility();
+            // Refresh page-specific content
+            if (page === 'dashboard' && currentUser) refreshDashboard();
+            if (page === 'meter' && currentUser) refreshMeter();
+            if (page === 'bill' && currentUser) renderBill();
+            if (page === 'analytics') drawAnalyticsChart();
+            if (page === 'profile' && currentUser) renderProfile();
+            if (page === 'complaints' && currentUser) renderComplaints();
+            if (page === 'calculator') autoCalc();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateNavVisibility() {
+            const loggedIn = !!currentUser;
+            const ids = ['navLogin', 'navRegister', 'navDashboard', 'navMeter', 'navCalc', 'navBill', 'navAnalytics',
+                'navComplaints', 'navProfile', 'navAbout', 'logoutBtn'
+            ];
+            const visibleWhenLoggedIn = ['navDashboard', 'navMeter', 'navCalc', 'navBill', 'navAnalytics',
+                'navComplaints', 'navProfile', 'navAbout', 'logoutBtn'
+            ];
+            const visibleWhenLoggedOut = ['navLogin', 'navRegister'];
+            ids.forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                if (visibleWhenLoggedIn.includes(id)) el.classList.toggle('hidden', !loggedIn);
+                if (visibleWhenLoggedOut.includes(id)) el.classList.toggle('hidden', loggedIn);
+            });
+        }
+
+        // ---------- TOAST ----------
+        function showToast(msg, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.style.background = type === 'error' ? 'var(--danger)' : type === 'info' ? 'var(--accent) ' :
+                'var(--success)';
+            toast.textContent = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => { toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s';
+                setTimeout(() => toast.remove(), 300); }, 2800);
+        }
+
+        // ---------- AUTH ----------
+        document.getElementById('loginForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const input = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const user = users.find(u => (u.email === input || u.consumerNo === input) && u.password ===
+            password);
+            if (user) {
+                currentUser = { ...user };
+                showToast('✅ Login successful! Welcome, ' + user.name);
+                navigateTo('dashboard');
+            } else {
+                showToast('❌ Invalid credentials. Try demo@voltpay.com / demo123', 'error');
+            }
+        });
+
+        document.getElementById('registerForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const name = document.getElementById('regName').value.trim();
+            const consumerNo = document.getElementById('regConsumerNo').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const mobile = document.getElementById('regMobile').value.trim();
+            const address = document.getElementById('regAddress').value.trim();
+            const connType = document.getElementById('regConnType').value;
+            const password = document.getElementById('regPassword').value;
+            const confirm = document.getElementById('regConfirm').value;
+            if (password !== confirm) { showToast('❌ Passwords do not match', 'error'); return; }
+            if (users.find(u => u.email === email || u.consumerNo === consumerNo)) {
+                showToast('❌ Email or Consumer Number already registered', 'error');
+                return;
+            }
+            const newUser = {
+                id: Date.now(),
+                name,
+                consumerNo,
+                email,
+                password,
+                mobile,
+                address,
+                connectionType: connType,
+                meter: { prev: 1000, curr: 1100, lastReadDate: new Date().toISOString().slice(0, 10) },
+                bills: [],
+                complaints: [],
+                payments: []
+            };
+            users.push(newUser);
+            saveData();
+            showToast('🎉 Registration successful! Please login.');
+            navigateTo('login');
+            document.getElementById('registerForm').reset();
+        });
+
+        function logout() {
+            currentUser = null;
+            navigateTo('home');
+            showToast('👋 Logged out successfully', 'info');
+        }
+
+        // ---------- DASHBOARD ----------
+        function refreshDashboard() {
+            if (!currentUser) return;
+            const user = users.find(u => u.id === currentUser.id);
+            if (!user) return;
+            currentUser = { ...user };
+            const meter = user.meter;
+            const units = meter.curr - meter.prev;
+            const latestBill = user.bills.length ? user.bills[user.bills.length - 1] : null;
+            const lastPayment = user.payments.length ? user.payments[user.payments.length - 1] : null;
+            document.getElementById('dashWidgets').innerHTML = `
+                <div class="stat-card"><div class="stat-value" style="color:var(--primary);">₹${latestBill?.amount||0}</div><div class="stat-label">Current Bill</div></div>
+                <div class="stat-card"><div class="stat-value" style="color:var(--accent);">${units}</div><div class="stat-label">Units Consumed (kWh)</div></div>
+                <div class="stat-card"><div class="stat-value" style="color:${latestBill?.status==='Paid'?'var(--success)':'var(--secondary)'};">${latestBill?.status||'N/A'}</div><div class="stat-label">Payment Status</div></div>
+                <div class="stat-card"><div class="stat-value" style="color:var(--primary);">${meter.curr}</div><div class="stat-label">Meter Reading</div></div>
+                <div class="stat-card"><div class="stat-value" style="color:var(--success);">₹${lastPayment?.amount||0}</div><div class="stat-label">Last Payment</div></div>
+                <div class="stat-card"><div class="stat-value" style="color:var(--accent);">${user.complaints.filter(c=>c.status==='Open').length}</div><div class="stat-label">Open Complaints</div></div>
+            `;
+        }
+
+        // ---------- METER ----------
+        function refreshMeter() {
+            if (!currentUser) return;
+            const user = users.find(u => u.id === currentUser.id);
+            if (!user) return;
+            // Simulate slight reading increase
+            user.meter.curr += Math.floor(Math.random() * 5);
+            user.meter.lastReadDate = new Date().toISOString().slice(0, 10);
+            saveData();
+            currentUser = { ...user };
+            animateMeter(user.meter.prev, user.meter.curr);
+            document.getElementById('meterPrev').textContent = user.meter.prev;
+            document.getElementById('meterUnits').textContent = user.meter.curr - user.meter.prev;
+            document.getElementById('meterDate').textContent = user.meter.lastReadDate;
+        }
+
+        function animateMeter(start, end) {
+            let count = start;
+            const el = document.getElementById('meterValue');
+            const duration = 1200;
+            const step = Math.ceil((end - start) / (duration / 30));
+            const interval = setInterval(() => {
+                count += step;
+                if (count >= end) { count = end;
+                    clearInterval(interval); }
+                el.textContent = count;
+            }, 30);
+        }
+
+        // ---------- CALCULATOR ----------
+        function autoCalc() {
+            const prev = parseFloat(document.getElementById('calcPrev').value) || 0;
+            const curr = parseFloat(document.getElementById('calcCurr').value) || 0;
+            const rate = parseFloat(document.getElementById('calcRate').value) || 0;
+            const fixed = parseFloat(document.getElementById('calcFixed').value) || 0;
+            const fuel = parseFloat(document.getElementById('calcFuel').value) || 0;
+            const taxRate = parseFloat(document.getElementById('calcTax').value) || 0;
+            const units = Math.max(0, curr - prev);
+            const energyCharge = units * rate;
+            const subtotal = energyCharge + fixed + fuel;
+            const taxAmt = subtotal * (taxRate / 100);
+            const total = subtotal + taxAmt;
+            document.getElementById('calcUnits').textContent = units;
+            document.getElementById('calcEnergy').textContent = energyCharge.toFixed(2);
+            document.getElementById('calcTaxAmt').textContent = taxAmt.toFixed(2);
+            document.getElementById('calcTotal').textContent = total.toFixed(2);
+        }
+
+        function quickCalc() {
+            const units = parseFloat(document.getElementById('quickUnits').value) || 0;
+            const total = units * 6.5 + 50 + 30;
+            const tax = total * 0.05;
+            document.getElementById('quickEstimate').textContent = '₹' + (total + tax).toFixed(2);
+        }
+
+        // ---------- BILL ----------
+        function renderBill() {
+            if (!currentUser) return;
+            const user = users.find(u => u.id === currentUser.id);
+            const latest = user.bills.length ? user.bills[user.bills.length - 1] : null;
+            const container = document.getElementById('billDetails');
+            const payBtn = document.getElementById('payNowBtn');
+            if (latest) {
+                container.innerHTML = `
+                    <p><strong>Bill Number:</strong> ${latest.id}</p>
+                    <p><strong>Consumer Number:</strong> ${user.consumerNo}</p>
+                    <p><strong>Billing Month:</strong> ${latest.month}</p>
+                    <p><strong>Previous Reading:</strong> ${latest.prevReading||'N/A'} kWh</p>
+                    <p><strong>Current Reading:</strong> ${latest.currReading||'N/A'} kWh</p>
+                    <p><strong>Units Used:</strong> ${latest.units} kWh</p>
+                    <p><strong>Total Amount:</strong> <span style="color:var(--secondary);font-size:1.2rem;">₹${latest.amount}</span></p>
+                    <p><strong>Due Date:</strong> ${latest.dueDate}</p>
+                    <p><strong>Status:</strong> <span style="color:${latest.status==='Paid'?'var(--success)':'var(--secondary)'};">${latest.status}</span></p>
+                `;
+                if (latest.status === 'Pending') {
+                    payBtn.style.display = 'inline-flex';
+                    document.getElementById('payAmount').textContent = latest.amount;
+                } else {
+                    payBtn.style.display = 'none';
+                }
+            } else {
+                container.innerHTML = '<p style="text-align:center;color:var(--text-secondary);">No bills generated yet.</p>';
+                payBtn.style.display = 'none';
+            }
+        }
+
+        function goToPayment() {
+            if (!currentUser) return;
+            const user = users.find(u => u.id === currentUser.id);
+            const latest = user.bills.find(b => b.status === 'Pending');
+            if (latest) {
+                document.getElementById('payAmount').textContent = latest.amount;
+                navigateTo('payment');
+            }
+        }
+
+        // ---------- PAYMENT ----------
+        function processPayment() {
+            if (!currentUser) return;
+            const amount = parseFloat(document.getElementById('payAmount').textContent) || 0;
+            const method = document.getElementById('payMethod').value;
+            const receiptId = 'RCPT-' + Date.now().toString(36).toUpperCase();
+            const transactionId = 'TXN-' + Math.floor(Math.random() * 90000000 + 10000000);
+            const user = users.find(u => u.id === currentUser.id);
+            user.payments.push({ id: receiptId, transactionId, amount, method, date: new Date().toISOString() });
+            const pendingBill = user.bills.find(b => b.status === 'Pending');
+            if (pendingBill) pendingBill.status = 'Paid';
+            saveData();
+            currentUser = { ...user };
+            document.getElementById('receiptContent').innerHTML = `
+                <h3 style="color:var(--success);">✅ Payment Successful!</h3>
+                <p><strong>Receipt Number:</strong> ${receiptId}</p>
+                <p><strong>Transaction ID:</strong> ${transactionId}</p>
+                <p><strong>Consumer Name:</strong> ${user.name}</p>
+                <p><strong>Bill Number:</strong> ${pendingBill?.id||'N/A'}</p>
+                <p><strong>Amount Paid:</strong> ₹${amount}</p>
+                <p><strong>Payment Method:</strong> ${method}</p>
+                <p><strong>Date:</strong> ${new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</p>
+                <div style="width:70px;height:70px;background:#fff;margin:10px auto;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.6rem;color:#000;">QR CODE</div>
+            `;
+            navigateTo('receipt');
+            showToast('✅ Payment of ₹' + amount + ' successful!');
+        }
+
+        // ---------- COMPLAINTS ----------
+        function submitComplaint() {
+            if (!currentUser) { showToast('Please login first', 'error'); return; }
+            const type = document.getElementById('complaintType').value;
+            const desc = document.getElementById('complaintDesc').value.trim();
+            if (!desc) { showToast('Please enter a description', 'error'); return; }
+            const user = users.find(u => u.id === currentUser.id);
+            user.complaints.push({ id: Date.now(), type, desc, status: 'Open', date: new Date().toISOString() });
+            saveData();
+            currentUser = { ...user };
+            document.getElementById('complaintDesc').value = '';
+            renderComplaints();
+            showToast('✅ Complaint registered successfully');
+        }
+
+        function renderComplaints() {
+            if (!currentUser) return;
+            const container = document.getElementById('complaintList');
+            container.innerHTML = '<h4 style="margin-bottom:10px;">📋 Your Complaints</h4>';
+            if (currentUser.complaints.length === 0) {
+                container.innerHTML += '<p style="color:var(--text-secondary);">No complaints registered.</p>';
+                return;
+            }
+            currentUser.complaints.slice().reverse().forEach(c => {
+                const div = document.createElement('div');
+                div.className = 'glass';
+                div.style.marginTop = '8px';
+                div.innerHTML = `
+                    <strong>${c.type}</strong> — <span style="color:${c.status==='Open'?'var(--secondary)':'var(--success)'};">${c.status}</span>
+                    <p style="color:var(--text-secondary);font-size:0.82rem;">${c.desc}</p>
+                    <small style="color:#64748b;">${new Date(c.date).toLocaleDateString()}</small>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // ---------- PROFILE ----------
+        function renderProfile() {
+            if (!currentUser) return;
+            const u = currentUser;
+            document.getElementById('profileInfo').innerHTML = `
+                <div class="grid-2">
+                    <p><strong>Name:</strong> ${u.name}</p>
+                    <p><strong>Consumer No:</strong> ${u.consumerNo}</p>
+                    <p><strong>Email:</strong> ${u.email}</p>
+                    <p><strong>Mobile:</strong> ${u.mobile}</p>
+                    <p><strong>Address:</strong> ${u.address||'N/A'}</p>
+                    <p><strong>Connection:</strong> ${u.connectionType||'Residential'}</p>
+                </div>
+                <p style="margin-top:12px;"><strong>Total Payments:</strong> ${u.payments?.length||0} | <strong>Complaints:</strong> ${u.complaints?.length||0}</p>
+            `;
+        }
+
+        // ---------- ANALYTICS CHART ----------
+        function drawAnalyticsChart() {
+            const canvas = document.getElementById('usageChart');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+            const values = [120, 145, 130, 160, 150, currentUser?.meter ? currentUser.meter.curr - currentUser.meter
+                .prev : 140
+            ];
+            const maxVal = Math.max(...values) + 20;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const barWidth = (canvas.width - 60) / months.length - 14;
+            // Draw bars
+            values.forEach((v, i) => {
+                const h = (v / maxVal) * (canvas.height - 50);
+                const x = 30 + i * (barWidth + 20);
+                const y = canvas.height - h - 30;
+                // Gradient bar
+                const grad = ctx.createLinearGradient(x, y, x, canvas.height - 30);
+                grad.addColorStop(0, '#3B82F6');
+                grad.addColorStop(1, '#00E5FF');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.roundRect(x, y, barWidth, h, [6, 6, 0, 0]);
+                ctx.fill();
+                // Label
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px Poppins';
+                ctx.textAlign = 'center';
+                ctx.fillText(months[i], x + barWidth / 2, canvas.height - 8);
+                ctx.fillText(v + '', x + barWidth / 2, y - 8);
+            });
+            // Estimate next
+            const avg = Math.round(values.reduce((a, b) => a + b, 0) / values.length);
+            document.getElementById('estNext').textContent = avg;
+        }
+
+        // ---------- ELECTRIC PARTICLE NETWORK (Canvas) ----------
+        const pCanvas = document.getElementById('particleCanvas');
+        const pCtx = pCanvas.getContext('2d');
+        pCanvas.width = window.innerWidth;
+        pCanvas.height = window.innerHeight;
+        let particles = [];
+        for (let i = 0; i < 55; i++) {
+            particles.push({
+                x: Math.random() * pCanvas.width,
+                y: Math.random() * pCanvas.height,
+                radius: Math.random() * 2 + 1,
+                speed: Math.random() * 0.7 + 0.2,
+                angle: Math.random() * Math.PI * 2
+            });
+        }
+
+        function animateParticles() {
+            pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+            particles.forEach(p => {
+                p.x += Math.cos(p.angle) * p.speed;
+                p.y += Math.sin(p.angle) * p.speed;
+                if (p.x < 0 || p.x > pCanvas.width || p.y < 0 || p.y > pCanvas.height) {
+                    p.x = Math.random() * pCanvas.width;
+                    p.y = Math.random() * pCanvas.height;
+                }
+                pCtx.beginPath();
+                pCtx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                pCtx.fillStyle = 'rgba(59,130,246,0.45)';
+                pCtx.fill();
+                // Connect nearby particles with lines
+                particles.forEach(p2 => {
+                    const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+                    if (dist < 110) {
+                        pCtx.beginPath();
+                        pCtx.moveTo(p.x, p.y);
+                        pCtx.lineTo(p2.x, p2.y);
+                        pCtx.strokeStyle = `rgba(250,204,21,${0.08*(1-dist/110)})`;
+                        pCtx.lineWidth = 0.6;
+                        pCtx.stroke();
+                    }
+                });
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+        window.addEventListener('resize', () => {
+            pCanvas.width = window.innerWidth;
+            pCanvas.height = window.innerHeight;
+        });
+
+        // ---------- INITIALIZATION ----------
+        updateNavVisibility();
+        quickCalc();
+        autoCalc();
+        // If user was logged in (via localStorage session), auto-restore? Not implemented for demo.
+        console.log('⚡ VoltPay Ready — Powering Every Home Digitally');
+    </script>
+</body>
+</html>
